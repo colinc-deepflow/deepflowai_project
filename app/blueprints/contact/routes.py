@@ -82,6 +82,11 @@ def contact_success():
 def start_contact_chat():
     data = request.get_json(silent=True) or request.form.to_dict()
 
+    # Label the channel. Without this the chat inherits the classic form's
+    # default label, and every enquiry on the command centre board looks like it
+    # came through the old form.
+    data.setdefault("source", "DeepFlowAI Website Chat")
+
     if (data.get(HONEYPOT_FIELD_NAME) or "").strip():
         # Bot filled the hidden field - accept silently, do nothing.
         return jsonify({"status": "success", "conversation_id": None, "reply": ""}), 200

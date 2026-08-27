@@ -19,6 +19,7 @@ from app.services.contact_service import (
     create_project_for_contact,
     get_or_create_contact,
 )
+from app.services.command_centre import forward_enquiry, is_configured, reference_footer
 from app.services.contact_triage_service import run_client_summary, run_contact_triage
 from app.services.email_service import EmailNotificationError, send_email_notification
 
@@ -481,15 +482,24 @@ def _finalize(session, *, contact: Contact, project: Project, conversation: AICo
         except EmailNotificationError:
             logger.exception("Client notification email failed for project %s", project.id)
 
+        # Same as the classic form: post the finished enquiry across, then send
+        # the email regardless of how that went.
+        forward_enquiry(contact=contact, project=project, triage_run=triage_run)
+
+        admin_body = build_admin_notification_body(
+            contact=contact,
+            project=project,
+            triage_run=triage_run,
+            client_summary_run=client_summary_run,
+        )
+
+        if is_configured():
+            admin_body += reference_footer(project.id)
+
         try:
             send_email_notification(
                 subject=f"New DeepFlowAI enquiry: {project.project_name}",
-                body=build_admin_notification_body(
-                    contact=contact,
-                    project=project,
-                    triage_run=triage_run,
-                    client_summary_run=client_summary_run,
-                ),
+                body=admin_body,
             )
         except EmailNotificationError:
             logger.exception("Admin notification email failed for project %s", project.id)

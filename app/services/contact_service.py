@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.db import SessionLocal
 from app.models import AgentRun, Contact, Project
 from app.services.ai import AIServiceError
+from app.services.command_centre import forward_enquiry, is_configured, reference_footer
 from app.services.contact_triage_service import run_contact_triage, run_client_summary
 from app.services.email_service import EmailNotificationError, send_email_notification
 
@@ -280,14 +281,29 @@ def handle_contact_submission(data: dict[str, Any]) -> ContactSubmissionResult:
             ),
         )
 
+        # Send the finished enquiry straight to the command centre. This is
+        # best-effort by design: the visitor has already been told their
+        # enquiry was received, the row is committed, and the admin email
+        # below still goes out either way.
+        forward_enquiry(contact=contact, project=project, triage_run=triage_run)
+
+        admin_body = build_admin_notification_body(
+            contact=contact,
+            project=project,
+            triage_run=triage_run,
+            client_summary_run=client_summary_run,
+        )
+
+        # Stamp the reference on the email so the command centre's poller can
+        # tell this is a copy of something it already has. Added whenever
+        # forwarding is switched on, success or not - the poller checks its own
+        # database, so a failed send correctly falls back to the email.
+        if is_configured():
+            admin_body += reference_footer(project.id)
+
         send_email_notification(
             subject=f"New DeepFlowAI enquiry: {project.project_name}",
-            body=build_admin_notification_body(
-                contact=contact,
-                project=project,
-                triage_run=triage_run,
-                client_summary_run=client_summary_run,
-            ),
+            body=admin_body,
         )
 
         return ContactSubmissionResult(

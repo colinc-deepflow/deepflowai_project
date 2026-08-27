@@ -32,7 +32,12 @@ from app.db import Base
 # USERS & AUTHENTICATION
 # =====================================================
 
-class User(Base):
+# Used to keep failed sign-ins for unknown addresses the same cost as real
+# ones. Never matches any password a person could type.
+_DUMMY_PASSWORD_HASH = generate_password_hash("not-a-real-password-" + "x" * 24)
+
+
+class User(UserMixin, Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -107,6 +112,36 @@ class User(Base):
         back_populates="user",
         passive_deletes=True,
     )
+
+    # ---- passwords -------------------------------------------------------
+
+    def set_password(self, password: str) -> None:
+        """Store a salted hash. The plain password is never persisted."""
+        if not password or len(password) < 12:
+            raise ValueError("Password must be at least 12 characters.")
+
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password: str) -> bool:
+        if not self.password_hash:
+            return False
+
+        return check_password_hash(self.password_hash, password or "")
+
+    @staticmethod
+    def verify_password_for(user: "User | None", password: str) -> bool:
+        """
+        Check a password whether or not the user exists.
+
+        When the address is unknown this still runs one hash comparison against
+        a dummy value, so a sign-in attempt takes the same time either way and
+        cannot be used to discover which email addresses are registered.
+        """
+        if user is None:
+            check_password_hash(_DUMMY_PASSWORD_HASH, password or "")
+            return False
+
+        return user.check_password(password)
 
     def __repr__(self) -> str:
         return f"<User id={self.id} email={self.email!r} role={self.role!r}>"
