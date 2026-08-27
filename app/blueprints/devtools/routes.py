@@ -1,12 +1,14 @@
 from flask import Blueprint, jsonify
 
 from app.services.email_service import send_admin_alert
+from app.security import require_admin
 
 
 devtools_bp = Blueprint("devtools", __name__, url_prefix="/devtools")
 
 
 @devtools_bp.route("/send-test-email", methods=["GET"])
+@require_admin
 def send_test_email():
     send_admin_alert(
         subject="DeepFlowAI SMTP relay test",

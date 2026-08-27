@@ -2,17 +2,20 @@ from flask import Blueprint, jsonify, request
 
 from app.services.agent_service import AgentService
 from app.services.ai import AIServiceError, ai_health_check, ask_ai
+from app.security import require_admin
 
 
 ai_bp = Blueprint("ai", __name__, url_prefix="/ai")
 
 
 @ai_bp.route("/health", methods=["GET"])
+@require_admin
 def health():
     return jsonify(ai_health_check())
 
 
 @ai_bp.route("/ask", methods=["POST"])
+@require_admin
 def ask():
     payload = request.get_json(silent=True) or {}
 
@@ -46,6 +49,7 @@ def ask():
 
 
 @ai_bp.route("/run", methods=["POST"])
+@require_admin
 def run_agent():
     payload = request.get_json(silent=True) or {}
 
