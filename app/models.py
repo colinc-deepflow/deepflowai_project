@@ -271,6 +271,8 @@ class Project(Base):
 
     business_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     team_size: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    industry: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    call_consent: Mapped[bool] = mapped_column(Boolean, default=False)
 
     challenges: Mapped[dict[str, Any] | list[Any] | None] = mapped_column(JSON, nullable=True)
     enquiry_sources: Mapped[dict[str, Any] | list[Any] | None] = mapped_column(JSON, nullable=True)

@@ -31,53 +31,39 @@
 <section class="card">
     <h3>Get in touch</h3>
     <p>
-        Tell us a little about your business, your current challenges, and where you think AI support could make the biggest difference. We will review your enquiry and get back to you.
+        Tell us a little about your business and we'll take it from there - our AI assistant will suggest where we're most likely to help, based on what businesses like yours usually struggle with.
     </p>
-    {% if error %}
-        <div class="form-error">
-            {{ error }}
-        </div>
-    {% endif %}
-    <form method="post" action="{{ url_for('contact.submit_contact') }}" class="contact-form">
+
+    <div id="chat-error" class="form-error" hidden></div>
+
+    <form id="intake-floor-form" class="contact-form">
         <div class="form-group">
             <label for="name">Name</label>
-            <input
-                id="name"
-                type="text"
-                name="name"
-                autocomplete="name"
-                required
-            >
+            <input id="name" type="text" name="name" autocomplete="name" required>
         </div>
 
         <div class="form-group">
             <label for="email">Email</label>
-            <input
-                id="email"
-                type="email"
-                name="email"
-                autocomplete="email"
-                required
-            >
+            <input id="email" type="email" name="email" autocomplete="email" required>
         </div>
 
         <div class="form-group">
             <label for="business_name">Company / organisation</label>
-            <input
-                id="business_name"
-                type="text"
-                name="business_name"
-                autocomplete="organization"
-            >
+            <input id="business_name" type="text" name="business_name" autocomplete="organization">
         </div>
 
         <div class="form-group">
-            <label for="phone">Phone</label>
+            <label for="phone">Phone (optional)</label>
+            <input id="phone" type="text" name="phone" autocomplete="tel">
+        </div>
+
+        <div class="form-group">
+            <label for="industry">Industry / trade</label>
             <input
-                id="phone"
+                id="industry"
                 type="text"
-                name="phone"
-                autocomplete="tel"
+                name="industry"
+                placeholder="Example: plumbing, accountancy, electrical, landscaping"
             >
         </div>
 
@@ -94,54 +80,35 @@
             </select>
         </div>
 
-        <div class="form-group">
-            <label for="admin_method">How do you currently manage admin or follow-up?</label>
-            <select id="admin_method" name="admin_method">
-                <option value="">Please select</option>
-                <option value="Email inbox">Email inbox</option>
-                <option value="Spreadsheets">Spreadsheets</option>
-                <option value="CRM">CRM</option>
-                <option value="Project management system">Project management system</option>
-                <option value="Paper/manual process">Paper/manual process</option>
-                <option value="Mixed tools">Mixed tools</option>
-                <option value="Not sure">Not sure</option>
-            </select>
+        <div class="form-group form-group-checkbox">
+            <label for="call_consent">
+                <input id="call_consent" type="checkbox" name="call_consent">
+                OK to call me about this enquiry
+            </label>
         </div>
 
-        <div class="form-group">
-            <label for="enquiry_sources">Where do your enquiries or tasks usually come from?</label>
-            <input
-                id="enquiry_sources"
-                type="text"
-                name="enquiry_sources"
-                placeholder="Example: website, email, referrals, phone, social media"
-            >
+        <div class="form-group form-honeypot" aria-hidden="true">
+            <label for="website">Leave this field blank</label>
+            <input id="website" type="text" name="website" tabindex="-1" autocomplete="off">
         </div>
 
-        <div class="form-group">
-            <label for="project_name">What would you like help with?</label>
-            <input
-                id="project_name"
-                type="text"
-                name="project_name"
-                placeholder="Example: automation audit, customer follow-up, admin workflow"
-            >
-        </div>
-
-        <div class="form-group">
-            <label for="message">Current challenges</label>
-            <textarea
-                id="message"
-                name="message"
-                rows="6"
-                placeholder="Tell us what is taking too much time, causing pressure, or creating manual work."
-                required
-            ></textarea>
-        </div>
-
-        <input type="hidden" name="source" value="DeepFlowAI Flask Website Contact Form">
-
-        <button type="submit">Send enquiry</button>
+        <button type="submit" id="floor-submit">Start</button>
     </form>
+
+    <div id="chat-container" hidden>
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+        <div id="chat-options" class="chat-options" aria-live="polite"></div>
+
+        <form id="chat-reply-form" class="chat-reply-form">
+            <label for="chat-input" class="sr-only">Your reply</label>
+            <textarea id="chat-input" rows="2" required placeholder="Or type your own answer..."></textarea>
+            <button type="submit" id="chat-send">Send</button>
+        </form>
+    </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/contact-chat.js') }}"></script>
 {% endblock %}
