@@ -1,0 +1,32 @@
+name: deepflowai_dev
+
+services:
+  deepflowai_dev:
+    build: .
+    container_name: deepflowai_dev_container
+    restart: unless-stopped
+
+    ports:
+      - "7001:8080"
+
+    env_file:
+      - .env
+
+    environment:
+      AI_SERVER_BASE_URL: ${AI_SERVER_BASE_URL:-http://192.168.1.184:8000}
+      AI_MODEL_NAME: ${AI_MODEL_NAME:-auto}
+      AI_REQUEST_TIMEOUT: ${AI_REQUEST_TIMEOUT:-120}
+      AI_TEMPERATURE: ${AI_TEMPERATURE:-0.3}
+      AI_MAX_TOKENS: ${AI_MAX_TOKENS:-1200}
+
+    volumes:
+      - .:/app
+      - /usr/local/share/ca-certificates/mariadb/mariadb-ca.crt:/etc/ssl/certs/mariadb-ca.crt:ro
+
+    networks:
+      webapps_dev_net:
+        ipv4_address: 10.0.1.19
+
+networks:
+  webapps_dev_net:
+    external: true

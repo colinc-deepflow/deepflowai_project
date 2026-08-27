@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% block title %}Projects - DeepflowAI{% endblock %}
+{% block content %}
+<h2>Projects</h2>
+
+{% if projects %}
+    <ul>
+    {% for project in projects %}
+        <li>{{ project.name }} - {{ project.client or "No client" }} - {{ project.status }}</li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>No projects found.</p>
+{% endif %}
+{% endblock %}

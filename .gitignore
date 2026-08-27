@@ -1,0 +1,59 @@
+# Environment/secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+certs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Flask/runtime
+instance/
+logs/
+*.log
+
+# Database/backups
+*.sql
+*.sql.gz
+*.dump
+*.db
+*.sqlite
+backups/
+backup/
+dumps/
+
+# Uploads/user/client data
+uploads/
+media/
+private_uploads/
+generated/
+exports/
+
+# Node/frontend if applicable
+node_modules/
+dist/
+build/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Docker/runtime
+*.pid

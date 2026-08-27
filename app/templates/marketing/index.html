@@ -1,0 +1,359 @@
+{% extends "layout.html" %}
+
+{% block title %}DeepFlowAI - AI Agent Systems for Business Automation{% endblock %}
+
+{% block meta_description %}
+DeepFlowAI designs practical AI agent systems and workflow automation for businesses that want to reduce admin, improve operations, and support human teams.
+{% endblock %}
+
+{% block content %}
+
+<section class="hero-section">
+    <div class="container hero-grid">
+
+        <div class="hero-content">
+            <p class="eyebrow">AI AGENT SYSTEMS · WORKFLOW AUTOMATION · BUSINESS SUPPORT</p>
+
+            <h1>AI teams that automate the work slowing your business down.</h1>
+
+            <p class="hero-lead">
+                DeepFlowAI designs practical multi-agent systems that handle admin,
+                follow-up, scheduling, reporting and operational workflows — while
+                keeping people in control of important decisions.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{{ url_for('contact.contact_form') }}" class="btn btn-primary">
+                    Book an automation audit
+                </a>
+
+                <a href="{{ url_for('marketing.services') }}" class="btn btn-secondary">
+                    Explore services
+                </a>
+            </div>
+
+            <div class="hero-proof">
+                <div>
+                    <strong>Human-led</strong>
+                    <span>AI supports your team instead of replacing it.</span>
+                </div>
+
+                <div>
+                    <strong>Workflow-first</strong>
+                    <span>Designed around real operational bottlenecks.</span>
+                </div>
+
+                <div>
+                    <strong>Practical deployment</strong>
+                    <span>Built for everyday business use, not demos.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual" aria-label="DeepFlowAI agent orchestration visual">
+            <div class="system-panel">
+                <div class="system-header">
+                    <span class="status-dot"></span>
+                    <span>DeepFlowAI Agent Orchestration</span>
+                </div>
+
+                <div class="flow-strip">
+                    <span>Input</span>
+                    <span>Reason</span>
+                    <span>Act</span>
+                    <span>Review</span>
+                </div>
+
+                <div class="agent-grid">
+                    <div class="agent-card">
+                        <span class="agent-number">01</span>
+                        <strong>Sales Agent</strong>
+                        <p>Qualifies enquiries, drafts responses and prepares follow-up actions.</p>
+                    </div>
+
+                    <div class="agent-card">
+                        <span class="agent-number">02</span>
+                        <strong>Operations Agent</strong>
+                        <p>Updates tasks, records, schedules and internal workflow steps.</p>
+                    </div>
+
+                    <div class="agent-card">
+                        <span class="agent-number">03</span>
+                        <strong>Finance Agent</strong>
+                        <p>Supports invoice reminders, reporting and routine finance administration.</p>
+                    </div>
+
+                    <div class="agent-card agent-card-highlight">
+                        <span class="agent-number">04</span>
+                        <strong>Human Review</strong>
+                        <p>Key decisions, exceptions and approvals stay with your team.</p>
+                    </div>
+                </div>
+
+                <div class="system-footer">
+                    <span class="pulse-line"></span>
+                    <span>Automation layer active</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section class="section section-compact">
+    <div class="container proof-bar">
+        <span>Designed for microbusinesses</span>
+        <span>Built for operational teams</span>
+        <span>Configured around your workflow</span>
+        <span>Human approval built in</span>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-heading">
+            <p class="eyebrow">WHY DEEPFLOWAI</p>
+
+            <h2>AI should enhance human work, not replace it.</h2>
+
+            <p>
+                Too many businesses are held back by the same problem: important work gets
+                buried under admin, follow-up, scheduling, invoicing, customer communication
+                and other routine tasks. DeepFlowAI helps turn those bottlenecks into
+                structured AI-supported workflows.
+            </p>
+        </div>
+
+        <div class="feature-grid">
+            <article class="feature-card">
+                <span class="feature-label">01 · Admin load</span>
+
+                <h3>Reduce repetitive work</h3>
+
+                <p>
+                    Automate routine admin, task preparation, status updates and repeatable
+                    business processes so your team can focus on higher-value work.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <span class="feature-label">02 · Agent systems</span>
+
+                <h3>Deploy role-based AI agents</h3>
+
+                <p>
+                    Use AI agents designed around specific business functions such as sales,
+                    operations, customer support, finance, marketing and scheduling.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <span class="feature-label">03 · Workflow design</span>
+
+                <h3>Connect processes end to end</h3>
+
+                <p>
+                    Move beyond isolated tools. We help design practical workflows where
+                    information flows between systems, people and AI agents.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <span class="feature-label">04 · Human control</span>
+
+                <h3>Keep decisions accountable</h3>
+
+                <p>
+                    AI can prepare, classify, summarise and recommend — while sensitive
+                    actions remain subject to human review and approval.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="container workflow-grid">
+        <div>
+            <p class="eyebrow">HOW IT WORKS</p>
+
+            <h2>From business bottleneck to automated workflow.</h2>
+
+            <p class="section-intro">
+                We start by understanding where your team loses time, then design
+                AI-supported processes that are practical, maintainable and commercially useful.
+            </p>
+
+            <a href="{{ url_for('contact.contact_form') }}" class="inline-link">
+                Start with an automation audit
+            </a>
+        </div>
+
+        <div class="workflow-steps">
+            <div class="workflow-step">
+                <span>01</span>
+
+                <div>
+                    <h3>Capture</h3>
+                    <p>
+                        Identify enquiries, emails, tasks, documents and business events
+                        that trigger work.
+                    </p>
+                </div>
+            </div>
+
+            <div class="workflow-step">
+                <span>02</span>
+
+                <div>
+                    <h3>Reason</h3>
+                    <p>
+                        Agents classify, summarise, prioritise and prepare the next best action.
+                    </p>
+                </div>
+            </div>
+
+            <div class="workflow-step">
+                <span>03</span>
+
+                <div>
+                    <h3>Act</h3>
+                    <p>
+                        Approved automations update records, draft replies, schedule actions
+                        and trigger workflows.
+                    </p>
+                </div>
+            </div>
+
+            <div class="workflow-step">
+                <span>04</span>
+
+                <div>
+                    <h3>Review</h3>
+                    <p>
+                        Humans stay in control of exceptions, sensitive decisions and
+                        business-critical actions.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-heading">
+            <p class="eyebrow">WHAT WE DELIVER</p>
+
+            <h2>Practical AI support for everyday business operations.</h2>
+
+            <p>
+                Our AI agents are designed around real business roles. Instead of generic
+                AI tools, we focus on purposeful systems that make day-to-day business
+                easier, faster and more scalable.
+            </p>
+        </div>
+
+        <div class="use-case-grid">
+            <article class="use-case-card">
+                <h3>Customer enquiries</h3>
+                <p>
+                    Classify incoming messages, prepare draft replies and route requests
+                    to the right person.
+                </p>
+            </article>
+
+            <article class="use-case-card">
+                <h3>Sales follow-up</h3>
+                <p>
+                    Track prospects, generate follow-up prompts and reduce missed
+                    commercial opportunities.
+                </p>
+            </article>
+
+            <article class="use-case-card">
+                <h3>Marketing support</h3>
+                <p>
+                    Assist with campaign planning, content preparation, customer segments
+                    and routine marketing activity.
+                </p>
+            </article>
+
+            <article class="use-case-card">
+                <h3>Operations admin</h3>
+                <p>
+                    Prepare task lists, update internal systems and keep routine processes moving.
+                </p>
+            </article>
+
+            <article class="use-case-card">
+                <h3>Finance workflows</h3>
+                <p>
+                    Support invoice reminders, reporting preparation and routine finance administration.
+                </p>
+            </article>
+
+            <article class="use-case-card">
+                <h3>Management reporting</h3>
+                <p>
+                    Summarise activity, surface blockers and prepare clearer operational visibility.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="container workflow-grid">
+        <div>
+            <p class="eyebrow">WHO IT IS FOR</p>
+
+            <h2>Support that fits your stage of business.</h2>
+
+            <p class="section-intro">
+                Whether you are a microbusiness owner doing everything yourself or a
+                growing organisation looking to reduce pressure on your team, DeepFlowAI
+                helps you reclaim time, improve consistency and focus people on higher-value work.
+            </p>
+        </div>
+
+        <div class="feature-grid compact-feature-grid">
+            <article class="feature-card">
+                <span class="feature-label">Microbusiness</span>
+                <h3>Affordable operational support</h3>
+                <p>
+                    Add practical AI assistance without hiring multiple specialist roles.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <span class="feature-label">Growing teams</span>
+                <h3>Reduce internal pressure</h3>
+                <p>
+                    Free staff from repetitive, low-value tasks and improve process consistency.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section cta-section">
+    <div class="container cta-panel">
+        <div>
+            <p class="eyebrow">READY TO MAP YOUR AI OPPORTUNITIES?</p>
+
+            <h2>Start with a DeepFlowAI automation audit.</h2>
+
+            <p>
+                We identify where AI agents and workflow automation can deliver practical
+                value in your business, then recommend a structured implementation path.
+            </p>
+        </div>
+
+        <a href="{{ url_for('contact.contact_form') }}" class="btn btn-primary">
+            Book an audit
+        </a>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends "layout.html" %}
+
+{% block title %}Contact - DeepflowAI{% endblock %}
+{% block meta_description %}Contact DeepflowAI to discuss practical, human-first AI support for your business.{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h2>Contact DeepflowAI</h2>
+    <p class="lead">
+        If your business is spending too much time on admin, follow-up, customer communication, marketing, or routine operational tasks, we would be glad to talk.
+    </p>
+    <p>
+        DeepflowAI helps businesses introduce practical AI support that saves time, reduces pressure, and keeps people at the centre of decision-making.
+    </p>
+</section>
+
+<section class="card">
+    <h3>Who we work with</h3>
+    <p>
+        We work with microbusinesses that need affordable support across key business functions, and with larger organisations that want to augment staff and reduce time spent on repetitive work.
+    </p>
+</section>
+
+<section class="card">
+    <h3>How we can help</h3>
+    <p>
+        Whether you are exploring AI for the first time or looking for a more structured, role-based approach, we can help you identify the right opportunities for automation and augmentation within your business.
+    </p>
+</section>
+
+<section class="card">
+    <h3>Get in touch</h3>
+    <p>
+        Tell us a little about your business, your current challenges, and where you think AI support could make the biggest difference. We will review your enquiry and get back to you.
+    </p>
+    {% if error %}
+        <div class="form-error">
+            {{ error }}
+        </div>
+    {% endif %}
+    <form method="post" action="{{ url_for('contact.submit_contact') }}" class="contact-form">
+        <div class="form-group">
+            <label for="name">Name</label>
+            <input
+                id="name"
+                type="text"
+                name="name"
+                autocomplete="name"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input
+                id="email"
+                type="email"
+                name="email"
+                autocomplete="email"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="business_name">Company / organisation</label>
+            <input
+                id="business_name"
+                type="text"
+                name="business_name"
+                autocomplete="organization"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Phone</label>
+            <input
+                id="phone"
+                type="text"
+                name="phone"
+                autocomplete="tel"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="team_size">Team size</label>
+            <select id="team_size" name="team_size">
+                <option value="">Please select</option>
+                <option value="1">Just me</option>
+                <option value="2-5">2-5</option>
+                <option value="6-10">6-10</option>
+                <option value="11-25">11-25</option>
+                <option value="26-50">26-50</option>
+                <option value="51+">51+</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="admin_method">How do you currently manage admin or follow-up?</label>
+            <select id="admin_method" name="admin_method">
+                <option value="">Please select</option>
+                <option value="Email inbox">Email inbox</option>
+                <option value="Spreadsheets">Spreadsheets</option>
+                <option value="CRM">CRM</option>
+                <option value="Project management system">Project management system</option>
+                <option value="Paper/manual process">Paper/manual process</option>
+                <option value="Mixed tools">Mixed tools</option>
+                <option value="Not sure">Not sure</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="enquiry_sources">Where do your enquiries or tasks usually come from?</label>
+            <input
+                id="enquiry_sources"
+                type="text"
+                name="enquiry_sources"
+                placeholder="Example: website, email, referrals, phone, social media"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="project_name">What would you like help with?</label>
+            <input
+                id="project_name"
+                type="text"
+                name="project_name"
+                placeholder="Example: automation audit, customer follow-up, admin workflow"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="message">Current challenges</label>
+            <textarea
+                id="message"
+                name="message"
+                rows="6"
+                placeholder="Tell us what is taking too much time, causing pressure, or creating manual work."
+                required
+            ></textarea>
+        </div>
+
+        <input type="hidden" name="source" value="DeepFlowAI Flask Website Contact Form">
+
+        <button type="submit">Send enquiry</button>
+    </form>
+</section>
+{% endblock %}

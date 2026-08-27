@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROJECT_NAME="deepflowai_dev"
+SERVICE_NAME="deepflowai_dev"
+CONTAINER_NAME="deepflowai_dev_container"
+
+echo "======================================="
+echo "DeepFlowAI Dev Safe Rebuild"
+echo "======================================="
+
+df -h /
+docker system df || true
+
+docker compose -p "${PROJECT_NAME}" down --remove-orphans
+
+docker rm -f "${CONTAINER_NAME}" 2>/dev/null || true
+
+docker builder prune -f || true
+docker image prune -f || true
+
+docker compose -p "${PROJECT_NAME}" build --no-cache "${SERVICE_NAME}"
+docker compose -p "${PROJECT_NAME}" up -d "${SERVICE_NAME}"
+
+sleep 5
+
+if ! docker ps --format "{{.Names}}" | grep -qx "${CONTAINER_NAME}"; then
+    echo "[ERROR] ${CONTAINER_NAME} is not running"
+    docker compose -p "${PROJECT_NAME}" logs --tail=100 "${SERVICE_NAME}" || true
+    exit 1
+fi
+
+docker ps --filter "name=${CONTAINER_NAME}"
+docker system df || true
+
+echo "======================================="
+echo "DeepFlowAI Dev Safe Rebuild Complete"
+echo "======================================="

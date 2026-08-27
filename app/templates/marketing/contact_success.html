@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+
+{% block title %}Thank you - DeepFlowAI{% endblock %}
+{% block meta_description %}Thank you for contacting DeepFlowAI. Your enquiry has been received and will be reviewed.{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h2>Thank you</h2>
+    <p class="lead">
+        Your enquiry has been received.
+    </p>
+    <p>
+        DeepFlowAI will review your request and respond as soon as possible.
+    </p>
+</section>
+
+<section class="card">
+    <h3>What happens next?</h3>
+    <p>
+        We have captured your contact request, created an internal project record, completed an initial AI-assisted triage, and sent the relevant notifications.
+    </p>
+    <p>
+        You should receive a short confirmation summary by email. The DeepFlowAI team will also receive the full internal triage so we can review your enquiry properly.
+    </p>
+    <p>
+        <a class="button" href="{{ url_for('marketing.home') }}">Return to home</a>
+    </p>
+</section>
+{% endblock %}

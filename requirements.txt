@@ -1,0 +1,9 @@
+flask
+SQLAlchemy>=2.0
+PyMySQL
+python-dotenv
+gunicorn
+requests
+webauthn
+cryptography
+Flask-login
