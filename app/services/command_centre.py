@@ -109,6 +109,8 @@ def build_payload(*, contact, project, triage_run=None) -> dict[str, Any]:
         "challenges": _as_list(project.challenges),
         "enquiry_sources": _as_list(project.enquiry_sources),
         "admin_method": project.admin_method,
+        "current_software": _as_list(project.current_software),
+        "system_intent": project.system_intent,
         "priority": project.priority or "medium",
         "source": contact.source or "deepflowai.co.uk",
         "ai_priority_score": project.ai_priority_score or 0,

@@ -80,6 +80,84 @@
             </select>
         </div>
 
+
+        <fieldset class="form-group form-fieldset">
+            <legend>What do you already use?</legend>
+            <p class="form-hint">
+                Tick anything you run at the moment. Knowing what you already have
+                tells us what to build around, rather than what to replace.
+            </p>
+
+            <div class="check-grid">
+                <label class="check-item">
+                    <input type="checkbox" name="current_software" value="Xero">
+                    <span>Xero</span>
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" name="current_software" value="QuickBooks">
+                    <span>QuickBooks</span>
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" name="current_software" value="Sage">
+                    <span>Sage</span>
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" name="current_software" value="Tradify">
+                    <span>Tradify</span>
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" name="current_software" value="ServiceM8">
+                    <span>ServiceM8</span>
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" name="current_software" value="Jobber">
+                    <span>Jobber</span>
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" name="current_software" value="Simpro">
+                    <span>Simpro</span>
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" name="current_software" value="Google Workspace">
+                    <span>Google Workspace</span>
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" name="current_software" value="Microsoft 365">
+                    <span>Microsoft 365</span>
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" name="current_software" value="WhatsApp">
+                    <span>WhatsApp</span>
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" name="current_software" value="Spreadsheets">
+                    <span>Spreadsheets</span>
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" name="current_software" value="Pen and paper">
+                    <span>Pen and paper</span>
+                </label>
+            </div>
+
+            <label for="current_software_other" class="check-other-label">Anything else?</label>
+            <input
+                id="current_software_other"
+                type="text"
+                name="current_software_other"
+                placeholder="Example: Fergus, Housecall Pro, a custom in-house system"
+            >
+        </fieldset>
+
+        <div class="form-group">
+            <label for="system_intent">Where would you like to end up?</label>
+            <select id="system_intent" name="system_intent">
+                <option value="">Please select</option>
+                <option value="keep">Keep what we have and add to it</option>
+                <option value="replace">Open to replacing what we have</option>
+                <option value="unsure">Not sure yet</option>
+            </select>
+        </div>
+
         <div class="form-group form-group-checkbox">
             <label for="call_consent">
                 <input id="call_consent" type="checkbox" name="call_consent">

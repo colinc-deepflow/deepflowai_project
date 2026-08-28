@@ -140,6 +140,60 @@ def get_or_create_contact(session: Session, data: dict[str, Any]) -> Contact:
     return contact
 
 
+# The three answers the "where do you want to end up" question can give.
+# Anything else is discarded rather than stored, so the triage prompt and the
+# command centre only ever see one of these.
+ALLOWED_SYSTEM_INTENT = {"keep", "replace", "unsure"}
+
+MAX_SOFTWARE_ITEMS = 30
+MAX_SOFTWARE_ITEM_LENGTH = 80
+
+
+def normalise_system_intent(value: Any) -> str | None:
+    text = str(value or "").strip().lower()
+    return text if text in ALLOWED_SYSTEM_INTENT else None
+
+
+def normalise_current_software(ticked: Any, other: Any) -> list[str]:
+    """
+    Combine the ticked boxes with whatever was typed in the free box.
+
+    The free box is split on commas, so "Fergus, Housecall Pro" becomes two
+    entries rather than one run-on string - the triage agent reads a list far
+    better than it reads prose.
+
+    Case-insensitive de-duplication keeps "xero" and "Xero" from both landing,
+    while preserving whichever spelling arrived first.
+    """
+    items: list[str] = []
+
+    if isinstance(ticked, (list, tuple)):
+        raw = list(ticked)
+    elif ticked in (None, ""):
+        raw = []
+    else:
+        raw = [ticked]
+
+    for chunk in list(raw) + str(other or "").split(","):
+        name = str(chunk).strip()
+
+        if not name:
+            continue
+
+        if len(name) > MAX_SOFTWARE_ITEM_LENGTH:
+            name = name[:MAX_SOFTWARE_ITEM_LENGTH].rstrip()
+
+        if name.lower() in {existing.lower() for existing in items}:
+            continue
+
+        items.append(name)
+
+        if len(items) >= MAX_SOFTWARE_ITEMS:
+            break
+
+    return items
+
+
 def create_project_for_contact(
     session: Session,
     contact: Contact,
@@ -165,6 +219,14 @@ def create_project_for_contact(
         client_phone=contact.phone,
         business_name=contact.company_name,
         team_size=_value(data, "team_size", "teamSize"),
+        current_software=normalise_current_software(
+            data.get("current_software"),
+            _value(data, "current_software_other", "currentSoftwareOther", default=""),
+        )
+        or None,
+        system_intent=normalise_system_intent(
+            _value(data, "system_intent", "systemIntent", default=None)
+        ),
         challenges=_json_list(_value(data, "challenges", "message", "notes")),
         enquiry_sources=_json_list(_value(data, "enquiry_sources", "enquirySources")),
         admin_method=_value(data, "admin_method", "adminMethod"),

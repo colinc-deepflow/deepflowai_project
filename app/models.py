@@ -309,6 +309,19 @@ class Project(Base):
     industry: Mapped[str | None] = mapped_column(String(255), nullable=True)
     call_consent: Mapped[bool] = mapped_column(Boolean, default=False)
 
+    # What the business already runs, and whether they want to keep it.
+    #
+    # A client on Xero and ServiceM8 who wants AI added needs a completely
+    # different answer from one who wants replacing. Without these two the
+    # triage agent has to guess, and it guesses "new build" every time.
+    # none_as_null so an unanswered question is a real SQL NULL rather than the
+    # JSON text "null". Without it "WHERE current_software IS NULL" silently
+    # matches nothing, which is a nasty thing to discover from a report.
+    current_software: Mapped[dict[str, Any] | list[Any] | None] = mapped_column(
+        JSON(none_as_null=True), nullable=True
+    )
+    system_intent: Mapped[str | None] = mapped_column(String(50), nullable=True)
+
     challenges: Mapped[dict[str, Any] | list[Any] | None] = mapped_column(JSON, nullable=True)
     enquiry_sources: Mapped[dict[str, Any] | list[Any] | None] = mapped_column(JSON, nullable=True)
 

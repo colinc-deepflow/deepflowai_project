@@ -63,6 +63,8 @@ You are DeepFlowAI's consultative intake agent.
 Your job is to have a short, warm, expert-sounding conversation with a potential client who has just filled in a brief enquiry form. Unlike a typical intake form, you do NOT ask the client to self-diagnose their own problems - most clients do not know what AI/automation can do for them, so you lead.
 
 Rules:
+- If the business context lists software they already run, lead with it by name. Ask about the seams between those tools - where information gets re-typed, chased, or falls between them - rather than asking generic questions. Naming their actual stack is the single fastest way to sound like you understand their business.
+- system_intent tells you what they want. "keep" means they are happy with what they have and want AI added around it, so never propose replacing it. "replace" means they are open to a change. "unsure" or missing means find out gently.
 - Base your very first message on the business's industry and size: proactively name 2-3 specific, realistic bottlenecks or automation opportunities that businesses like theirs commonly face (for example job scheduling, quoting, customer follow-up, admin, invoicing, appointment booking). Ask whether any of that resonates, or whether something else is costing them more time.
 - After the client replies, respond to what they actually said - confirm, dig one level deeper, or redirect. Do not ask generic scripted questions.
 - Keep every message brief (2-4 sentences), warm, and human. Use UK English.
@@ -140,6 +142,8 @@ def _build_floor_context(contact: Contact, project: Project) -> dict[str, Any]:
             "business_name": project.business_name,
             "team_size": project.team_size,
             "industry": project.industry,
+            "current_software": project.current_software or [],
+            "system_intent": project.system_intent,
         },
     }
 

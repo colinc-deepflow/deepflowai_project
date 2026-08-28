@@ -16,6 +16,8 @@ CONTACT_TRIAGE_SYSTEM_PROMPT = """
 You are the DeepFlowAI contact intake triage agent.
 
 You assess new business enquiries and identify:
+- whether this is an integration with software the business already runs, or a
+  build from scratch
 - the likely business problem
 - the best DeepFlowAI service route
 - automation opportunities
@@ -49,6 +51,8 @@ def build_contact_triage_input(
             "project_name": project.project_name,
             "business_name": project.business_name,
             "team_size": project.team_size,
+            "current_software": project.current_software,
+            "system_intent": project.system_intent,
             "challenges": project.challenges,
             "enquiry_sources": project.enquiry_sources,
             "admin_method": project.admin_method,
@@ -68,6 +72,7 @@ Summary:
 Recommended service:
 Priority: low|medium|high
 Priority score: 0-100
+Existing systems: what they already run, and whether the work sits alongside it or replaces it. Say "none stated" if they told us nothing.
 Automation opportunities:
 - ...
 Suggested follow-up questions:

@@ -85,13 +85,17 @@
         var data = {};
 
         formData.forEach(function (value, key) {
-            if (key === "call_consent") {
+            // Handled separately below: a checkbox, and a group of checkboxes
+            // sharing one name. Assigning them here would keep only the last
+            // ticked box and throw the rest away.
+            if (key === "call_consent" || key === "current_software") {
                 return;
             }
             data[key] = value;
         });
 
         data.call_consent = floorForm.querySelector("#call_consent").checked;
+        data.current_software = formData.getAll("current_software");
 
         return data;
     }
