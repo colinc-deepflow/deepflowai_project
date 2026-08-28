@@ -67,3 +67,8 @@ Thumbs.db
 *-MORTY.*
 *-DESKTOP-*.*
 *-LAPTOP-*.*
+
+# Per-developer tool settings. The filename says local; it holds one machine's
+# paths, its conda environment and a throwaway container password, and it is
+# different on every developer's machine.
+.claude/settings.local.json
