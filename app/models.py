@@ -32,7 +32,12 @@ from app.db import Base
 # USERS & AUTHENTICATION
 # =====================================================
 
-class User(Base):
+# Used to keep failed sign-ins for unknown addresses the same cost as real
+# ones. Never matches any password a person could type.
+_DUMMY_PASSWORD_HASH = generate_password_hash("not-a-real-password-" + "x" * 24)
+
+
+class User(UserMixin, Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -107,6 +112,36 @@ class User(Base):
         back_populates="user",
         passive_deletes=True,
     )
+
+    # ---- passwords -------------------------------------------------------
+
+    def set_password(self, password: str) -> None:
+        """Store a salted hash. The plain password is never persisted."""
+        if not password or len(password) < 12:
+            raise ValueError("Password must be at least 12 characters.")
+
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password: str) -> bool:
+        if not self.password_hash:
+            return False
+
+        return check_password_hash(self.password_hash, password or "")
+
+    @staticmethod
+    def verify_password_for(user: "User | None", password: str) -> bool:
+        """
+        Check a password whether or not the user exists.
+
+        When the address is unknown this still runs one hash comparison against
+        a dummy value, so a sign-in attempt takes the same time either way and
+        cannot be used to discover which email addresses are registered.
+        """
+        if user is None:
+            check_password_hash(_DUMMY_PASSWORD_HASH, password or "")
+            return False
+
+        return user.check_password(password)
 
     def __repr__(self) -> str:
         return f"<User id={self.id} email={self.email!r} role={self.role!r}>"
@@ -271,6 +306,21 @@ class Project(Base):
 
     business_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     team_size: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    industry: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    call_consent: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    # What the business already runs, and whether they want to keep it.
+    #
+    # A client on Xero and ServiceM8 who wants AI added needs a completely
+    # different answer from one who wants replacing. Without these two the
+    # triage agent has to guess, and it guesses "new build" every time.
+    # none_as_null so an unanswered question is a real SQL NULL rather than the
+    # JSON text "null". Without it "WHERE current_software IS NULL" silently
+    # matches nothing, which is a nasty thing to discover from a report.
+    current_software: Mapped[dict[str, Any] | list[Any] | None] = mapped_column(
+        JSON(none_as_null=True), nullable=True
+    )
+    system_intent: Mapped[str | None] = mapped_column(String(50), nullable=True)
 
     challenges: Mapped[dict[str, Any] | list[Any] | None] = mapped_column(JSON, nullable=True)
     enquiry_sources: Mapped[dict[str, Any] | list[Any] | None] = mapped_column(JSON, nullable=True)

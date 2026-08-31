@@ -6,7 +6,12 @@
 {% if projects %}
     <ul>
     {% for project in projects %}
-        <li>{{ project.name }} - {{ project.client or "No client" }} - {{ project.status }}</li>
+        <li>
+            {{ project.name }} - {{ project.client or "No client" }} - {{ project.status }}
+            {% if project.ai_status == "chat_in_progress" %}
+                <span class="badge">In progress</span>
+            {% endif %}
+        </li>
     {% endfor %}
     </ul>
 {% else %}

@@ -57,3 +57,13 @@ Thumbs.db
 
 # Docker/runtime
 *.pid
+
+# Cloud-sync conflict copies
+# OneDrive resolves a clash by writing a second file with the machine name
+# appended - layout-CC-Web-Laptop.html, create_tables-MORTY.py and so on. They
+# look like real source files, they are never the version anyone wants, and one
+# of them silently shadowed the working layout for weeks.
+*-CC-Web-Laptop.*
+*-MORTY.*
+*-DESKTOP-*.*
+*-LAPTOP-*.*
