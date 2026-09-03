@@ -111,6 +111,11 @@ def build_payload(*, contact, project, triage_run=None) -> dict[str, Any]:
         "admin_method": project.admin_method,
         "current_software": _as_list(project.current_software),
         "system_intent": project.system_intent,
+        # The scoping answers (volume, time, cost). The command centre ignores
+        # fields it does not know about, so sending this is safe before the
+        # board learns to store it - and means no second change here once it
+        # does.
+        "discovery": project.discovery if isinstance(project.discovery, dict) else None,
         "priority": project.priority or "medium",
         "source": contact.source or "deepflowai.co.uk",
         "ai_priority_score": project.ai_priority_score or 0,

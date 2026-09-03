@@ -12,6 +12,7 @@ from app.models import AgentRun, Contact, Project
 from app.services.ai import AIServiceError
 from app.services.command_centre import forward_enquiry, is_configured, reference_footer
 from app.services.contact_triage_service import run_contact_triage, run_client_summary
+from app.services.intake_options import resolve_industry
 from app.services.email_service import EmailNotificationError, send_email_notification
 
 
@@ -194,6 +195,72 @@ def normalise_current_software(ticked: Any, other: Any) -> list[str]:
     return items
 
 
+# The scoping answers we care about, in the order a human would ask them, with
+# the label used everywhere they are shown. This tuple is the whole contract:
+# the intake agent is told to chase these, the extraction agent is told to
+# return these keys, and anything else it invents is dropped on the floor.
+#
+# Keeping the order here means the email, the dashboard and the command centre
+# all read in the same sequence without three separate orderings to keep in
+# step.
+DISCOVERY_FIELDS: tuple[tuple[str, str], ...] = (
+    ("main_task", "The job that costs them most"),
+    ("volume", "How many, how often"),
+    ("time_spent", "Time it takes"),
+    ("who_does_it", "Who does it now"),
+    ("cost_of_delay", "What it costs when it slips"),
+    ("timescale", "When they want it sorted"),
+)
+
+DISCOVERY_KEYS = frozenset(key for key, _label in DISCOVERY_FIELDS)
+
+MAX_DISCOVERY_VALUE_LENGTH = 300
+
+
+def normalise_discovery(value: Any) -> dict[str, str] | None:
+    """
+    Keep only the scoping answers we asked for, as short strings.
+
+    The extraction agent is a language model, so it will occasionally return a
+    key we never asked for, a null for one it could not find, or a paragraph
+    where a phrase would do. All three are handled here rather than at the
+    display end, so that everything downstream - email, dashboard, command
+    centre - can trust the shape without re-checking it.
+
+    Returns None rather than {} when nothing survives, so an enquiry where the
+    conversation revealed no numbers stores a real SQL NULL and reads as
+    "we never found out" instead of "we asked and they said nothing".
+    """
+    if not isinstance(value, dict):
+        return None
+
+    cleaned: dict[str, str] = {}
+
+    for key, _label in DISCOVERY_FIELDS:
+        raw = value.get(key)
+
+        # A model that cannot find an answer tends to say so in words rather
+        # than omit the key. Treat those as "not found" - a dashboard row
+        # reading "Time it takes: unknown" is worse than no row at all.
+        text = str(raw or "").strip()
+
+        if not text or text.lower() in {"unknown", "not stated", "none", "n/a", "na", "null"}:
+            continue
+
+        if len(text) > MAX_DISCOVERY_VALUE_LENGTH:
+            text = text[:MAX_DISCOVERY_VALUE_LENGTH].rstrip()
+
+        cleaned[key] = text
+
+    return cleaned or None
+
+
+def format_discovery(value: Any) -> list[tuple[str, str]]:
+    """Label/value pairs in asking order, for an email or a template."""
+    cleaned = normalise_discovery(value) or {}
+    return [(label, cleaned[key]) for key, label in DISCOVERY_FIELDS if key in cleaned]
+
+
 def create_project_for_contact(
     session: Session,
     contact: Contact,
@@ -219,6 +286,16 @@ def create_project_for_contact(
         client_phone=contact.phone,
         business_name=contact.company_name,
         team_size=_value(data, "team_size", "teamSize"),
+        # The form now sends a chosen sector in `industry` plus free text in
+        # `industry_other`. resolve_industry turns that pair into the readable
+        # label we store, and still passes free text straight through, so a
+        # cached copy of the old form - or the plain non-chat form - keeps
+        # working exactly as before.
+        industry=resolve_industry(
+            _value(data, "industry", "sector", default=None),
+            _value(data, "industry_other", "industryOther", default=""),
+        ),
+        call_consent=bool(data.get("call_consent")),
         current_software=normalise_current_software(
             data.get("current_software"),
             _value(data, "current_software_other", "currentSoftwareOther", default=""),
@@ -241,13 +318,76 @@ def create_project_for_contact(
     return project
 
 
+SYSTEM_INTENT_WORDS = {
+    "keep": "Keep what they have and add to it",
+    "replace": "Open to replacing what they have",
+    "unsure": "Not sure yet",
+}
+
+
+def _format_list(value: Any, empty: str = "Not given") -> str:
+    """Render a stored JSON list the way a person would write it."""
+    if isinstance(value, (list, tuple)):
+        items = [str(item).strip() for item in value if str(item).strip()]
+        return ", ".join(items) if items else empty
+
+    text = str(value or "").strip()
+    return text or empty
+
+
+def _format_transcript_for_email(transcript: Any) -> str:
+    """
+    The conversation, verbatim, so the enquiry can be judged from the inbox.
+
+    Without this the email carries only the AI's own summary of the chat, which
+    means trusting the summary to decide whether the enquiry is worth a call.
+    Ten lines of transcript settle that in a glance, and they cost nothing.
+    """
+    if not isinstance(transcript, (list, tuple)) or not transcript:
+        return "(no chat - this enquiry came in through the plain form)"
+
+    lines = []
+
+    for entry in transcript:
+        if not isinstance(entry, dict):
+            continue
+
+        content = str(entry.get("content") or "").strip()
+
+        if not content:
+            continue
+
+        speaker = "Them" if entry.get("role") == "user" else "DeepFlowAI"
+        lines.append(f"{speaker}: {content}")
+
+    return "\n\n".join(lines) if lines else "(no messages recorded)"
+
+
 def build_admin_notification_body(
     *,
     contact: Contact,
     project: Project,
     triage_run: AgentRun,
     client_summary_run: AgentRun,
+    transcript: Any = None,
 ) -> str:
+    """
+    The email that lands in Colin's inbox.
+
+    The earlier version of this quietly omitted industry, current software,
+    keep-or-replace and call consent - all four were being collected, stored
+    and shown on the dashboard, but never made it into the one place he
+    actually reads. `transcript` is optional because the plain form has no
+    conversation to include; the chat path passes the messages through.
+    """
+    discovery_lines = format_discovery(project.discovery)
+
+    scoping = (
+        "\n".join(f"{label}: {value}" for label, value in discovery_lines)
+        if discovery_lines
+        else "(the conversation did not get to the numbers)"
+    )
+
     return f"""
 New DeepFlowAI contact request
 
@@ -258,18 +398,29 @@ Name: {contact.name}
 Email: {contact.email}
 Phone: {contact.phone}
 Business: {contact.company_name}
+OK to call: {"yes" if project.call_consent else "no - email only"}
 Source: {contact.source}
 Status: {contact.status}
+
+Their setup
+-----------
+Industry: {project.industry or "Not given"}
+Team size: {project.team_size or "Not given"}
+Already using: {_format_list(project.current_software, "Nothing ticked")}
+Wants to: {SYSTEM_INTENT_WORDS.get(project.system_intent or "", "Not answered")}
+
+Scoping answers
+---------------
+{scoping}
 
 Project
 -------
 Project ID: {project.id}
 Project name: {project.project_name}
 Business name: {project.business_name}
-Team size: {project.team_size}
-Challenges: {project.challenges}
-Enquiry sources: {project.enquiry_sources}
-Admin method: {project.admin_method}
+Challenges: {_format_list(project.challenges)}
+Enquiry sources: {_format_list(project.enquiry_sources)}
+Admin method: {project.admin_method or "Not given"}
 Status: {project.status}
 Priority: {project.priority}
 AI status: {project.ai_status}
@@ -288,6 +439,10 @@ Triage agent run ID: {triage_run.id}
 Triage agent status: {triage_run.status}
 
 {triage_run.output_text}
+
+What they actually said
+-----------------------
+{_format_transcript_for_email(transcript)}
 """.strip()
 
 

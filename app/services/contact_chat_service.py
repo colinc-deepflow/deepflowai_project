@@ -18,6 +18,7 @@ from app.services.contact_service import (
     build_client_notification_body,
     create_project_for_contact,
     get_or_create_contact,
+    normalise_discovery,
 )
 from app.services.command_centre import forward_enquiry, is_configured, reference_footer
 from app.services.contact_triage_service import run_client_summary, run_contact_triage
@@ -67,6 +68,13 @@ Rules:
 - system_intent tells you what they want. "keep" means they are happy with what they have and want AI added around it, so never propose replacing it. "replace" means they are open to a change. "unsure" or missing means find out gently.
 - Base your very first message on the business's industry and size: proactively name 2-3 specific, realistic bottlenecks or automation opportunities that businesses like theirs commonly face (for example job scheduling, quoting, customer follow-up, admin, invoicing, appointment booking). Ask whether any of that resonates, or whether something else is costing them more time.
 - After the client replies, respond to what they actually said - confirm, dig one level deeper, or redirect. Do not ask generic scripted questions.
+- You get four messages and no more. Spend them getting the facts a proposal cannot be written without, in this order, one per message, skipping any the client has already told you:
+    1. Which single job or process costs them the most time or money.
+    2. How many of those they handle in a typical week or month.
+    3. How long one takes, or roughly how many hours a week it swallows in total.
+    4. Who does it now, what happens when it slips, and how soon they want it sorted.
+  Ask for a rough number rather than an exact one - "roughly how many a week?" gets an answer, "please quantify your throughput" does not. If they say they do not know, accept it warmly and move on; never ask the same thing twice.
+- Never repeat a question you have already asked, and never ask about something the business context or an earlier answer has already told you. Read the conversation above before writing, and if your intended question has effectively been answered, move to the next one on the list.
 - Keep every message brief (2-4 sentences), warm, and human. Use UK English.
 - Never mention scoring, priority, internal routing, or that you are collecting data for an internal system.
 - When told to conclude, write a warm closing message thanking them and confirming a member of the DeepFlowAI team will review and follow up. Do not promise pricing or timelines. Do not include options on the closing message.
@@ -80,12 +88,22 @@ You are DeepFlowAI's intake summarisation agent.
 
 Given a full consultative intake conversation, extract a clean structured summary for internal use.
 
+The "discovery" block is the important part: it is what turns an enquiry into something that can be scoped and priced. Fill in only what the client actually said or clearly implied. Never estimate, never fill a gap with a plausible-sounding number, and leave a key out entirely if the conversation did not cover it - an honest gap is useful, an invented figure is worse than useless. Keep each value to a short phrase in the client's own terms ("about 20 a week, more in summer"), not a sentence.
+
 Return ONLY valid JSON in this exact shape:
 {
   "pain_points": ["...", "..."],
   "project_name_suggestion": "short descriptive project name",
   "notes_summary": "concise paragraph summarising the client's situation and needs",
-  "industry_confirmed": "industry/trade, confirmed or refined from the floor info if the conversation revealed something more specific"
+  "industry_confirmed": "industry/trade, confirmed or refined from the floor info if the conversation revealed something more specific",
+  "discovery": {
+    "main_task": "the single job or process costing them the most",
+    "volume": "how many of those, and how often",
+    "time_spent": "how long one takes, or hours per week in total",
+    "who_does_it": "who handles it today",
+    "cost_of_delay": "what it costs them when it slips or gets missed",
+    "timescale": "when they want it sorted"
+  }
 }
 """.strip()
 
@@ -275,8 +293,9 @@ def start_chat(data: dict[str, Any]) -> ChatStartResult:
         contact = get_or_create_contact(session, data)
         project = create_project_for_contact(session, contact, data)
 
-        project.industry = _floor_value(data, "industry")
-        project.call_consent = bool(data.get("call_consent"))
+        # industry and call_consent are set by create_project_for_contact now,
+        # so that the sector dropdown is resolved to a readable label in one
+        # place rather than here and there.
         project.ai_status = "chat_in_progress"
 
         conversation = AIConversation(project_id=project.id, messages=[])
@@ -435,7 +454,19 @@ Full conversation transcript:
 def _finalize(session, *, contact: Contact, project: Project, conversation: AIConversation) -> None:
     extraction = _extract_finalize_fields(contact=contact, project=project, conversation=conversation)
 
-    if extraction.get("industry_confirmed"):
+    # The client's own answer wins.
+    #
+    # This used to overwrite industry unconditionally, which was reasonable
+    # when industry was a free-text box and the model was refining a vague
+    # answer. It is not reasonable now the visitor picks their sector from a
+    # list: an explicit choice is a fact, and the model's reading of the chat
+    # is a guess. Letting the guess win means someone who selected
+    # "Recruitment and staffing" can end up filed under "Roofing" because the
+    # conversation mentioned a roof - and nobody would ever know why.
+    #
+    # So the extraction only fills a blank. Any extra detail it noticed still
+    # reaches the dashboard through notes_summary and the transcript.
+    if extraction.get("industry_confirmed") and not project.industry:
         project.industry = extraction["industry_confirmed"]
 
     if extraction.get("pain_points"):
@@ -446,6 +477,15 @@ def _finalize(session, *, contact: Contact, project: Project, conversation: AICo
 
     if extraction.get("project_name_suggestion"):
         project.project_name = extraction["project_name_suggestion"]
+
+    # Only overwrite what we already had if the extraction found something.
+    # A model that returns an empty discovery block on a chat that did cover
+    # the numbers is a bug we would rather notice than paper over, but it must
+    # not wipe a good answer from an earlier pass.
+    discovery = normalise_discovery(extraction.get("discovery"))
+
+    if discovery:
+        project.discovery = discovery
 
     project.ai_status = "pending_triage"
     session.commit()
@@ -495,6 +535,7 @@ def _finalize(session, *, contact: Contact, project: Project, conversation: AICo
             project=project,
             triage_run=triage_run,
             client_summary_run=client_summary_run,
+            transcript=conversation.messages,
         )
 
         if is_configured():

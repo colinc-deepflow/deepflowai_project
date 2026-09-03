@@ -78,6 +78,24 @@
                 </div>
             {% endif %}
 
+            {# The numbers, when the conversation got to them. Shown above the
+               AI's summary because these are the client's own words and the
+               summary is a machine's reading of them. #}
+            {% set scoping = format_discovery(project.discovery) %}
+            {% if scoping %}
+                <div class="enq-row">
+                    <span class="enq-label">Scoping</span>
+                    <span class="enq-facts">
+                        {% for label, value in scoping %}
+                            <span class="enq-fact">
+                                <span class="enq-fact-label">{{ label }}</span>
+                                <span class="enq-fact-value">{{ value }}</span>
+                            </span>
+                        {% endfor %}
+                    </span>
+                </div>
+            {% endif %}
+
             {% if project.notes %}
                 <div class="enq-row">
                     <span class="enq-label">Summary</span>
@@ -103,6 +121,31 @@
                         {% endif %}
                     </span>
                 </div>
+            {% endif %}
+
+            {# What the client actually typed.
+
+               Everything above this line is the AI's account of the enquiry.
+               Folded away by default so the list stays scannable, and one
+               click from being read, so a judgement about a lead never has to
+               rest on trusting the summary. #}
+            {% set conversation = project.ai_conversations | first %}
+            {% if conversation and conversation.messages %}
+                <details class="enq-transcript">
+                    <summary>Read the conversation</summary>
+                    <div class="enq-chat">
+                        {% for entry in conversation.messages %}
+                            {% if entry.content %}
+                                <p class="enq-turn enq-turn-{{ 'them' if entry.role == 'user' else 'us' }}">
+                                    <span class="enq-turn-who">
+                                        {{ "Them" if entry.role == "user" else "DeepFlowAI" }}
+                                    </span>
+                                    <span>{{ entry.content }}</span>
+                                </p>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </details>
             {% endif %}
 
             <footer class="enq-foot">

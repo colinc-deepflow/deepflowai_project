@@ -39,6 +39,82 @@
         return "msg-" + Date.now() + "-" + Math.random().toString(16).slice(2);
     }
 
+    // -- The sector picker drives the software tick boxes ---------------------
+    //
+    // Every sector's boxes are already in the page, hidden and disabled. This
+    // shows the group matching the chosen sector and enables just those.
+    //
+    // Disabled matters as much as hidden: FormData skips disabled inputs, so a
+    // box ticked under "Trades", then abandoned when the visitor switches to
+    // "Recruitment", cannot ride along invisibly in the submission. Hiding
+    // alone would not stop that - a hidden checked box still submits - and the
+    // enquiry would arrive saying they run ServiceM8 when they never said so.
+
+    var industrySelect = document.getElementById("industry");
+    var industryOtherGroup = document.getElementById("industry-other-group");
+    var industryOtherInput = document.getElementById("industry_other");
+    var softwareFieldset = document.getElementById("software-fieldset");
+
+    function showToolsForSector(sectorValue) {
+        if (!softwareFieldset) {
+            return;
+        }
+
+        var groups = softwareFieldset.querySelectorAll("[data-sector]");
+        var matched = false;
+
+        Array.prototype.forEach.call(groups, function (group) {
+            var isMatch = group.getAttribute("data-sector") === sectorValue;
+
+            group.hidden = !isMatch;
+
+            Array.prototype.forEach.call(
+                group.querySelectorAll("input[type=checkbox]"),
+                function (box) {
+                    box.disabled = !isMatch;
+
+                    // Leaving a stale tick behind would show it again, still
+                    // ticked, if they switched back and forth - and they would
+                    // have no memory of ticking it.
+                    if (!isMatch) {
+                        box.checked = false;
+                    }
+                }
+            );
+
+            if (isMatch) {
+                matched = true;
+            }
+        });
+
+        softwareFieldset.hidden = !matched;
+    }
+
+    if (industrySelect) {
+        industrySelect.addEventListener("change", function () {
+            var value = industrySelect.value;
+
+            if (industryOtherGroup) {
+                industryOtherGroup.hidden = value !== "other";
+
+                if (value !== "other" && industryOtherInput) {
+                    industryOtherInput.value = "";
+                }
+            }
+
+            showToolsForSector(value);
+        });
+
+        // A browser restoring a previous choice on refresh fires no change
+        // event, so run once on load or the boxes stay hidden under a filled-in
+        // dropdown.
+        showToolsForSector(industrySelect.value);
+
+        if (industryOtherGroup) {
+            industryOtherGroup.hidden = industrySelect.value !== "other";
+        }
+    }
+
     function appendMessage(role, text) {
         var bubble = document.createElement("div");
         bubble.className = "chat-message chat-message-" + (role === "user" ? "user" : "assistant");

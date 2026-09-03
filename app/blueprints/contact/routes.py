@@ -13,6 +13,7 @@ from app.services.contact_service import (
     ContactValidationError,
     handle_contact_submission,
 )
+from app.services.intake_options import SECTORS
 
 contact_bp = Blueprint("contact", __name__)
 
@@ -21,7 +22,7 @@ HONEYPOT_FIELD_NAME = "website"
 
 @contact_bp.route("/contact", methods=["GET"])
 def contact_form():
-    return render_template("marketing/contact.html")
+    return render_template("marketing/contact.html", sectors=SECTORS)
 
 
 @contact_bp.route("/contact", methods=["POST"])
@@ -43,6 +44,7 @@ def submit_contact():
             "marketing/contact.html",
             error=str(exc),
             form_data=data,
+            sectors=SECTORS,
         ), 400
 
     except ContactSubmissionError as exc:
@@ -56,6 +58,7 @@ def submit_contact():
             "marketing/contact.html",
             error="Your enquiry was received, but one of the mandatory processing steps failed. Please contact us directly if you do not hear from us.",
             form_data=data,
+            sectors=SECTORS,
         ), 502
 
     if request.is_json:

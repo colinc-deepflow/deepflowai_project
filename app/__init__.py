@@ -92,4 +92,12 @@ def create_app() -> Flask:
     app.register_blueprint(devtools_bp)
     app.register_blueprint(auth_bp)
 
+    # The dashboard shows the scoping answers in the same order, under the same
+    # labels, as the notification email. Both read that ordering from
+    # DISCOVERY_FIELDS via this one helper, so there is no second list in a
+    # template quietly drifting out of step with the first.
+    from app.services.contact_service import format_discovery
+
+    app.jinja_env.globals["format_discovery"] = format_discovery
+
     return app

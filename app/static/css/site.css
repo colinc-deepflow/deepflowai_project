@@ -1167,6 +1167,12 @@ input[type="submit"] {
     margin-bottom: 1rem;
 }
 
+/* The contact form carries one group of tick boxes per sector and hides all
+   but the chosen one. `display: grid` above beats the browser's own styling
+   for the hidden attribute, so without this every sector's boxes show at once
+   - which is precisely the pile of irrelevant tools we set out to remove. */
+[hidden] { display: none !important; }
+
 .check-item {
     display: flex;
     align-items: center;
@@ -1316,11 +1322,78 @@ input[type="submit"] {
     opacity: .6;
 }
 
+/* The scoping answers: volume, time, cost. Each is a small caption above the
+   client's own words, so the numbers can be read at a glance rather than
+   hunted for inside a paragraph. */
+.enq-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: .5rem .9rem;
+}
+
+.enq-fact { display: block; }
+
+.enq-fact-label {
+    display: block;
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    opacity: .5;
+}
+
+/* A client can paste a long unbroken string - a URL, a system name with no
+   spaces - and without this the card grows a horizontal scrollbar and the
+   whole list stops lining up. */
+.enq-fact-value { display: block; overflow-wrap: anywhere; }
+
+/* The conversation, folded away until wanted. */
+.enq-transcript {
+    margin-top: .8rem;
+    border-top: 1px solid rgba(128, 128, 128, .18);
+    padding-top: .7rem;
+}
+
+.enq-transcript > summary {
+    cursor: pointer;
+    font-size: .85rem;
+    opacity: .7;
+    list-style: none;
+}
+
+.enq-transcript > summary::-webkit-details-marker { display: none; }
+.enq-transcript > summary::before { content: "\25b8\00a0"; }
+.enq-transcript[open] > summary::before { content: "\25be\00a0"; }
+.enq-transcript > summary:hover { opacity: 1; }
+
+.enq-chat { margin-top: .7rem; display: grid; gap: .6rem; }
+
+.enq-turn {
+    margin: 0;
+    font-size: .9rem;
+    line-height: 1.5;
+    padding-left: .7rem;
+    border-left: 2px solid rgba(128, 128, 128, .3);
+}
+
+/* Their words are the ones worth reading, so ours recede rather than compete. */
+.enq-turn-us { opacity: .65; }
+.enq-turn-them { border-left-color: rgba(138, 184, 240, .7); }
+
+.enq-turn-who {
+    display: block;
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    opacity: .55;
+}
+
 .enq-slim .enq-row { display: none; }
+.enq-slim .enq-transcript { display: none; }
 .enq-next { margin: .4rem 0 0; font-size: .9rem; opacity: .85; }
 .enq-more { margin-top: 1rem; font-size: .92rem; }
 
 @media (max-width: 34rem) {
     .enq-row { grid-template-columns: 1fr; gap: .1rem; }
     .enq-label { padding-top: .3rem; }
+    .enq-facts { grid-template-columns: 1fr; }
 }

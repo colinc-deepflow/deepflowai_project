@@ -51,8 +51,13 @@ def build_contact_triage_input(
             "project_name": project.project_name,
             "business_name": project.business_name,
             "team_size": project.team_size,
+            # industry was being collected and stored but never handed to the
+            # triage agent, which is why its reports read as generic - it was
+            # guessing the sector from the pain points.
+            "industry": project.industry,
             "current_software": project.current_software,
             "system_intent": project.system_intent,
+            "discovery": project.discovery,
             "challenges": project.challenges,
             "enquiry_sources": project.enquiry_sources,
             "admin_method": project.admin_method,
@@ -73,10 +78,11 @@ Recommended service:
 Priority: low|medium|high
 Priority score: 0-100
 Existing systems: what they already run, and whether the work sits alongside it or replaces it. Say "none stated" if they told us nothing.
+Scale and cost: what the discovery block tells us about volume, time spent and what the problem costs them. Quote their own figures. Say "not established" for anything the conversation did not cover - never estimate a number they did not give.
 Automation opportunities:
 - ...
 Suggested follow-up questions:
-- ...
+- ... (ask for whatever is still missing from scale and cost first - those are what a proposal needs)
 Recommended next action: one concise sentence only.
 
 Contact/project context:

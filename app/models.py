@@ -322,6 +322,24 @@ class Project(Base):
     )
     system_intent: Mapped[str | None] = mapped_column(String(50), nullable=True)
 
+    # The numbers that turn an enquiry into something you can actually price.
+    #
+    # Everything else the chat produces is prose: a summary, a list of pain
+    # points, a next action. None of it answers "how many a week?" or "how many
+    # hours does that cost you?", which are the first two questions anyone asks
+    # before quoting a build. This holds those answers under named keys so they
+    # can be shown, emailed and forwarded rather than buried in a transcript.
+    #
+    # One JSON column rather than six String columns on purpose: it is one
+    # migration to run against the live database instead of six, and the
+    # allowed keys are pinned down in code (see normalise_discovery) so it
+    # behaves like a fixed set of fields rather than a junk drawer. The values
+    # stay free text - a client says "about 20, more in summer", and rounding
+    # that to an integer throws away the useful half of the sentence.
+    discovery: Mapped[dict[str, Any] | None] = mapped_column(
+        JSON(none_as_null=True), nullable=True
+    )
+
     challenges: Mapped[dict[str, Any] | list[Any] | None] = mapped_column(JSON, nullable=True)
     enquiry_sources: Mapped[dict[str, Any] | list[Any] | None] = mapped_column(JSON, nullable=True)
 
