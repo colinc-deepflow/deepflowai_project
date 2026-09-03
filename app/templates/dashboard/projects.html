@@ -1,20 +1,123 @@
 {% extends "layout.html" %}
-{% block title %}Projects - DeepflowAI{% endblock %}
+{% block title %}Enquiries - DeepflowAI{% endblock %}
 {% block content %}
-<h2>Projects</h2>
+
+<div class="enq-head">
+    <h2>Enquiries</h2>
+    <p class="enq-count">
+        {{ projects|length }} in total
+        <a href="{{ url_for('auth.logout') }}" class="enq-signout">Sign out</a>
+    </p>
+</div>
 
 {% if projects %}
-    <ul>
+    <div class="enq-list">
     {% for project in projects %}
-        <li>
-            {{ project.name }} - {{ project.client or "No client" }} - {{ project.status }}
-            {% if project.ai_status == "chat_in_progress" %}
-                <span class="badge">In progress</span>
+        <article class="enq">
+            <header class="enq-top">
+                <h3>{{ project.project_name or "Untitled enquiry" }}</h3>
+
+                <div class="enq-flags">
+                    {% if project.priority %}
+                        <span class="enq-pill enq-{{ project.priority }}">
+                            {{ project.priority }}{% if project.ai_priority_score %} {{ project.ai_priority_score }}{% endif %}
+                        </span>
+                    {% endif %}
+                    {% if project.ai_status == "chat_in_progress" %}
+                        <span class="enq-pill enq-progress">Chat in progress</span>
+                    {% elif project.status %}
+                        <span class="enq-pill enq-status">{{ project.status }}</span>
+                    {% endif %}
+                </div>
+            </header>
+
+            <p class="enq-who">
+                <strong>{{ project.client_name or "No name given" }}</strong>
+                {% if project.business_name %} &middot; {{ project.business_name }}{% endif %}
+                {% if project.industry %} &middot; {{ project.industry }}{% endif %}
+                {% if project.team_size %} &middot; team of {{ project.team_size }}{% endif %}
+            </p>
+
+            <p class="enq-contact">
+                {% if project.client_email %}
+                    <a href="mailto:{{ project.client_email }}">{{ project.client_email }}</a>
+                {% endif %}
+                {% if project.client_phone %}
+                    &middot; {{ project.client_phone }}
+                    {% if project.call_consent %}
+                        <span class="enq-ok">happy to be called</span>
+                    {% else %}
+                        <span class="enq-no">do not call</span>
+                    {% endif %}
+                {% endif %}
+            </p>
+
+            {% if project.current_software %}
+                <div class="enq-row">
+                    <span class="enq-label">Already using</span>
+                    <span class="enq-chips">
+                        {% for tool in project.current_software %}
+                            <span class="enq-chip">{{ tool }}</span>
+                        {% endfor %}
+                    </span>
+                </div>
             {% endif %}
-        </li>
+
+            {% if project.system_intent %}
+                <div class="enq-row">
+                    <span class="enq-label">Wants to</span>
+                    <span>
+                        {% if project.system_intent == "keep" %}
+                            keep what they have and add to it
+                        {% elif project.system_intent == "replace" %}
+                            replace what they have
+                        {% else %}
+                            not sure yet
+                        {% endif %}
+                    </span>
+                </div>
+            {% endif %}
+
+            {% if project.notes %}
+                <div class="enq-row">
+                    <span class="enq-label">Summary</span>
+                    <span>{{ project.notes }}</span>
+                </div>
+            {% endif %}
+
+            {% if project.ai_next_action %}
+                <div class="enq-row">
+                    <span class="enq-label">Next action</span>
+                    <span>{{ project.ai_next_action }}</span>
+                </div>
+            {% endif %}
+
+            {% if project.challenges %}
+                <div class="enq-row">
+                    <span class="enq-label">Pain points</span>
+                    <span>
+                        {% if project.challenges is string %}
+                            {{ project.challenges }}
+                        {% else %}
+                            {{ project.challenges | join("; ") }}
+                        {% endif %}
+                    </span>
+                </div>
+            {% endif %}
+
+            <footer class="enq-foot">
+                {% if project.submitted_at %}
+                    Received {{ project.submitted_at.strftime("%d %b %Y at %H:%M") }}
+                {% endif %}
+                {% if project.source %} &middot; via {{ project.source }}{% endif %}
+            </footer>
+        </article>
     {% endfor %}
-    </ul>
+    </div>
 {% else %}
-    <p>No projects found.</p>
+    <div class="card">
+        <p>No enquiries yet. They will appear here as they come in.</p>
+    </div>
 {% endif %}
+
 {% endblock %}

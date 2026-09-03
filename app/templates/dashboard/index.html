@@ -1,16 +1,54 @@
 {% extends "layout.html" %}
 {% block title %}Dashboard - DeepflowAI{% endblock %}
 {% block content %}
-<h2>Command Centre</h2>
-<p>Skeleton dashboard page.</p>
 
-{% if projects %}
-    <ul>
-    {% for project in projects %}
-        <li>{{ project.name }} - {{ project.status }}</li>
+{% set live = projects | rejectattr("archived") | list %}
+{% set high = live | selectattr("priority", "equalto", "high") | list %}
+{% set open_chats = live | selectattr("ai_status", "equalto", "chat_in_progress") | list %}
+
+<div class="enq-head">
+    <h2>Dashboard</h2>
+    <p class="enq-count">
+        <a href="{{ url_for('auth.logout') }}" class="enq-signout">Sign out</a>
+    </p>
+</div>
+
+<div class="enq-tally">
+    <div><span class="enq-n">{{ live | length }}</span><span class="enq-l">Enquiries</span></div>
+    <div><span class="enq-n">{{ high | length }}</span><span class="enq-l">High priority</span></div>
+    <div><span class="enq-n">{{ open_chats | length }}</span><span class="enq-l">Chats in progress</span></div>
+</div>
+
+<h3 class="enq-subhead">Most recent</h3>
+
+{% if live %}
+    <div class="enq-list">
+    {% for project in live[:5] %}
+        <article class="enq enq-slim">
+            <header class="enq-top">
+                <h3>{{ project.project_name or "Untitled enquiry" }}</h3>
+                {% if project.priority %}
+                    <span class="enq-pill enq-{{ project.priority }}">{{ project.priority }}</span>
+                {% endif %}
+            </header>
+            <p class="enq-who">
+                <strong>{{ project.client_name or "No name given" }}</strong>
+                {% if project.business_name %} &middot; {{ project.business_name }}{% endif %}
+            </p>
+            {% if project.ai_next_action %}
+                <p class="enq-next">{{ project.ai_next_action }}</p>
+            {% endif %}
+        </article>
     {% endfor %}
-    </ul>
+    </div>
+
+    <p class="enq-more">
+        <a href="{{ url_for('dashboard.dashboard_projects') }}">See all enquiries</a>
+    </p>
 {% else %}
-    <p>No projects yet.</p>
+    <div class="card">
+        <p>No enquiries yet. They will appear here as they come in.</p>
+    </div>
 {% endif %}
+
 {% endblock %}

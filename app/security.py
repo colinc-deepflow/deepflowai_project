@@ -211,8 +211,27 @@ def _basic_auth_ok() -> bool | None:
 
 
 def _wants_html() -> bool:
+    """
+    Decide whether to send this caller to the login page or answer with 401.
+
+    The obvious version of this - "accepts HTML and not JSON" - is wrong, and
+    wrong in the worst direction. Every browser sends a trailing */*;q=0.8 in
+    its Accept header, which makes accept_json true, so a person visiting
+    /dashboard in Chrome was handed a 401 with a WWW-Authenticate header and
+    got the browser's own grey password box instead of the sign-in page.
+
+    So: the caller must name HTML explicitly, the way browsers do and command
+    line tools do not, and must not rank JSON above it.
+    """
+    raw = request.headers.get("Accept", "")
+
+    names_html = "text/html" in raw or "application/xhtml+xml" in raw
+
+    if not names_html:
+        return False
+
     accept = request.accept_mimetypes
-    return accept.accept_html and not accept.accept_json
+    return accept["text/html"] >= accept["application/json"]
 
 
 def _challenge() -> Response:
